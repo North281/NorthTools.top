@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>North-Tools · 北月EL工具箱</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Noto+Serif+SC:wght@400;700&family=Dancing+Script:wght@700&display=swap');
+
+  :root {
+    --pink: #f9d0e0;
+    --blue: #c8deff;
+    --pink-deep: #f0a8c8;
+    --blue-deep: #90b8f8;
+    --text: #3a2d4a;
+    --accent: #b06faa;
+    --white: rgba(255,255,255,0.85);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    font-family: 'Noto Serif SC', serif;
+    color: var(--text);
+    overflow-x: hidden;
+    background: #f5e8f5;
+  }
+
+  /* ── 渐变背景 ── */
+  .bg {
+    position: fixed; inset: 0; z-index: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 20% 30%, #ffd6ec 0%, transparent 60%),
+      radial-gradient(ellipse 70% 70% at 80% 70%, #c5d9ff 0%, transparent 60%),
+      radial-gradient(ellipse 60% 50% at 50% 50%, #f9d0e0 0%, transparent 70%),
+      linear-gradient(135deg, #fce4f0 0%, #dce8ff 100%);
+    animation: bgShift 10s ease-in-out infinite alternate;
+  }
+  @keyframes bgShift {
+    0%  { filter: hue-rotate(0deg) brightness(1); }
+    100%{ filter: hue-rotate(8deg) brightness(1.03); }
+  }
+
+  /* ── 星星 canvas ── */
+  #stars { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+
+  /* ── 主容器 ── */
+  .wrapper {
+    position: relative; z-index: 2;
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 60px 24px;
+  }
+
+  /* ── Logo 签名字 ── */
+  .logo-wrap {
+    margin-bottom: 48px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .logo-svg {
+    width: min(520px, 90vw);
+    height: auto;
+    filter: drop-shadow(0 4px 24px rgba(176,111,170,0.25));
+  }
+  /* SVG path 描边动画 */
+  .logo-path {
+    fill: none;
+    stroke: url(#logoGrad);
+    stroke-width: 2.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 2000;
+    stroke-dashoffset: 2000;
+    animation: drawLogo 2.8s cubic-bezier(.4,0,.2,1) forwards;
+  }
+  .logo-fill {
+    fill: url(#logoGrad);
+    opacity: 0;
+    animation: fadeIn 0.6s ease 2.6s forwards;
+  }
+  @keyframes drawLogo {
+    to { stroke-dashoffset: 0; }
+  }
+  @keyframes fadeIn {
+    to { opacity: 1; }
+  }
+
+  /* ── 卡片 ── */
+  .card {
+    background: rgba(255,255,255,0.55);
+    backdrop-filter: blur(18px);
+    border: 1px solid rgba(255,255,255,0.75);
+    border-radius: 28px;
+    padding: 52px 56px;
+    max-width: 700px; width: 100%;
+    box-shadow:
+      0 8px 40px rgba(176,111,170,0.10),
+      0 2px 8px rgba(144,184,248,0.15),
+      inset 0 1px 0 rgba(255,255,255,0.9);
+    opacity: 0;
+    transform: translateY(30px);
+    animation: cardIn 0.9s cubic-bezier(.3,1.1,.4,1) 2.9s forwards;
+  }
+  @keyframes cardIn {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .headline {
+    font-family: 'Playfair Display', 'Noto Serif SC', serif;
+    font-size: clamp(22px, 4vw, 30px);
+    font-weight: 700;
+    letter-spacing: .02em;
+    background: linear-gradient(120deg, #c55fa0, #6b8fdf);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+    line-height: 1.3;
+  }
+  .sub-headline {
+    font-size: 14px;
+    color: #8878a8;
+    margin-bottom: 32px;
+    letter-spacing: .04em;
+  }
+
+  .body-text {
+    font-size: 15.5px;
+    line-height: 2;
+    color: #4a3a5e;
+    margin-bottom: 28px;
+  }
+
+  /* ── 特性列表 ── */
+  .features {
+    display: flex; flex-direction: column; gap: 14px;
+    margin-bottom: 32px;
+  }
+  .feat {
+    display: flex; align-items: flex-start; gap: 14px;
+    background: rgba(255,255,255,0.6);
+    border: 1px solid rgba(255,255,255,0.85);
+    border-radius: 16px;
+    padding: 16px 20px;
+    opacity: 0;
+    transform: translateX(-18px);
+    transition: box-shadow .25s, transform .25s;
+  }
+  .feat:hover {
+    box-shadow: 0 4px 24px rgba(176,111,170,0.18);
+    transform: translateX(4px);
+  }
+  .feat:nth-child(1){ animation: featIn .55s cubic-bezier(.3,1.1,.4,1) 3.2s forwards; }
+  .feat:nth-child(2){ animation: featIn .55s cubic-bezier(.3,1.1,.4,1) 3.4s forwards; }
+  .feat:nth-child(3){ animation: featIn .55s cubic-bezier(.3,1.1,.4,1) 3.6s forwards; }
+  @keyframes featIn {
+    to { opacity: 1; transform: translateX(0); }
+  }
+  .feat-icon {
+    font-size: 24px; line-height: 1; flex-shrink: 0; margin-top: 2px;
+  }
+  .feat-title {
+    font-weight: 700; font-size: 15px;
+    background: linear-gradient(90deg, #b06faa, #5a80d0);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    margin-bottom: 3px;
+  }
+  .feat-desc {
+    font-size: 13.5px; color: #6a5880; line-height: 1.7;
+  }
+
+  /* ── 底部标语 ── */
+  .tagline {
+    font-size: 14px;
+    text-align: center;
+    color: #9880b8;
+    letter-spacing: .06em;
+    opacity: 0;
+    animation: fadeIn .8s ease 4s forwards;
+  }
+  .tagline span {
+    display: inline-block;
+    background: linear-gradient(90deg, #d080c0, #7090e0);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    font-weight: 700;
+  }
+
+  /* ── 装饰光晕 ── */
+  .glow {
+    position: fixed; border-radius: 50%; pointer-events: none; z-index: 1;
+    filter: blur(60px); opacity: .28;
+  }
+  .glow-1 { width: 400px; height: 400px; background: #f9a8d4; top: -80px; left: -80px; animation: float1 8s ease-in-out infinite; }
+  .glow-2 { width: 350px; height: 350px; background: #93c5fd; bottom: -60px; right: -60px; animation: float2 9s ease-in-out infinite; }
+  @keyframes float1 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(40px,30px)} }
+  @keyframes float2 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(-30px,-40px)} }
+
+  /* ── 粒子泡泡 ── */
+  .bubble {
+    position: fixed; border-radius: 50%; pointer-events: none; z-index: 1;
+    opacity: 0;
+    animation: bubbleFloat linear infinite;
+  }
+  @keyframes bubbleFloat {
+    0%   { opacity: 0; transform: translateY(0) scale(0.6); }
+    10%  { opacity: .25; }
+    90%  { opacity: .15; }
+    100% { opacity: 0;  transform: translateY(-100vh) scale(1.1); }
+  }
+
+  /* ── 顶部装饰线 ── */
+  .deco-line {
+    position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 10;
+    background: linear-gradient(90deg, transparent, #f0a8c8, #90b8f8, #f0a8c8, transparent);
+    animation: shimmer 3s ease-in-out infinite;
+  }
+  @keyframes shimmer {
+    0%,100% { opacity: .6; }
+    50%      { opacity: 1; }
+  }
+
+  /* ── 底部角标 ── */
+  .corner-badge {
+    position: fixed; bottom: 20px; right: 24px; z-index: 10;
+    font-size: 11px; color: #b098c8; letter-spacing: .08em;
+    opacity: 0;
+    animation: fadeIn 1s ease 4.5s forwards;
+  }
+
+  /* ── 脉冲圆环 ── */
+  .pulse-ring {
+    position: fixed; border-radius: 50%; pointer-events: none; z-index: 1;
+    border: 1.5px solid rgba(176,111,170,0.25);
+    animation: pulseExpand 4s ease-out infinite;
+  }
+  .pulse-ring:nth-child(2){ animation-delay: 1.3s; }
+  .pulse-ring:nth-child(3){ animation-delay: 2.6s; }
+  @keyframes pulseExpand {
+    0%   { width: 80px; height: 80px; margin: -40px; opacity: .5; }
+    100% { width: 400px; height: 400px; margin: -200px; opacity: 0; }
+  }
+  .pulse-center { position: fixed; top: 50%; left: 50%; z-index: 1; }
+
+  /* ── 浮动徽章 ── */
+  .float-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(255,255,255,0.65);
+    border: 1px solid rgba(176,111,170,0.25);
+    border-radius: 999px;
+    padding: 6px 16px;
+    font-size: 12px; color: #9070b8; letter-spacing: .05em;
+    margin-bottom: 24px;
+    opacity: 0;
+    animation: badgeIn .6s cubic-bezier(.3,1.2,.4,1) 3.0s forwards;
+    backdrop-filter: blur(8px);
+  }
+  @keyframes badgeIn {
+    from { opacity: 0; transform: scale(.85) translateY(8px); }
+    to   { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .badge-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: linear-gradient(135deg, #e080c0, #7090e0);
+    animation: dotPulse 2s ease-in-out infinite;
+  }
+  @keyframes dotPulse {
+    0%,100% { transform: scale(1); opacity: 1; }
+    50%      { transform: scale(1.5); opacity: .7; }
+  }
+
+  /* ── 底部栏 ── */
+  .footer-bar {
+    margin-top: 40px;
+    display: flex; align-items: center; gap: 12px;
+    opacity: 0; animation: fadeIn .8s ease 4.3s forwards;
+  }
+  .pill {
+    padding: 7px 18px; border-radius: 999px;
+    font-size: 12.5px; letter-spacing: .04em;
+    font-family: 'Noto Serif SC', serif;
+    cursor: default;
+    transition: transform .2s, box-shadow .2s;
+  }
+  .pill:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(176,111,170,0.2); }
+  .pill-primary {
+    background: linear-gradient(120deg, #d080c0, #7090e0);
+    color: #fff; border: none;
+    box-shadow: 0 3px 12px rgba(176,111,170,0.25);
+  }
+  .pill-ghost {
+    background: rgba(255,255,255,0.6);
+    border: 1px solid rgba(176,111,170,0.3);
+    color: #9070b8;
+    backdrop-filter: blur(6px);
+  }
+
+  /* ── 模型 tag 列表 ── */
+  .model-tags {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    margin-top: 10px;
+  }
+  .model-tag {
+    padding: 3px 12px; border-radius: 999px; font-size: 12px;
+    background: linear-gradient(120deg, rgba(240,168,200,.3), rgba(144,184,248,.3));
+    border: 1px solid rgba(176,111,170,0.2);
+    color: #7860a8;
+  }
+
+  /* ── 可展开卡片 ── */
+  .feat-expand {
+    flex-direction: column;
+    padding: 0;
+    overflow: hidden;
+    cursor: default;
+    transition: box-shadow .3s;
+  }
+  .feat-expand:hover {
+    box-shadow: 0 4px 24px rgba(176,111,170,0.15);
+    transform: none;
+  }
+  .feat-header {
+    display: flex; align-items: center; gap: 14px;
+    padding: 16px 20px;
+    cursor: pointer;
+    user-select: none;
+    transition: background .2s;
+    border-radius: 16px;
+  }
+  .feat-header:hover { background: rgba(255,255,255,0.5); }
+  .feat-header-text { flex: 1; }
+  .feat-arrow {
+    font-size: 18px; color: #b06faa;
+    transition: transform .35s cubic-bezier(.4,1.3,.6,1);
+    line-height: 1;
+  }
+  .feat-arrow.open { transform: rotate(180deg); }
+
+  /* 展开内容容器：用 max-height 做弹性动画 */
+  .feat-body {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height .45s cubic-bezier(.4,0,.2,1);
+  }
+  .feat-body.open { max-height: 600px; }
+  .feat-body-inner {
+    padding: 0 20px 18px 58px;
+    opacity: 0;
+    transform: translateY(-8px);
+    transition: opacity .3s ease .1s, transform .3s ease .1s;
+  }
+  .feat-body.open .feat-body-inner {
+    opacity: 1; transform: translateY(0);
+  }
+  .feat-section-title {
+    font-size: 13px; font-weight: 700;
+    color: #9070c0; letter-spacing: .05em;
+    margin-bottom: 6px; margin-top: 4px;
+  }
+  .feat-body-desc {
+    font-size: 13.5px; color: #5a4878; line-height: 1.85;
+    margin-bottom: 8px;
+  }
+  .feat-body-quote {
+    border-left: 2px solid rgba(176,111,170,0.35);
+    padding-left: 12px;
+    color: #7060a0;
+    font-style: italic;
+  }
+  .feat-divider {
+    height: 1px;
+    background: linear-gradient(90deg, rgba(176,111,170,0.2), transparent);
+    margin: 12px 0;
+  }
+  .feat-brand-line {
+    font-size: 13.5px; color: #5a4878; line-height: 2;
+    margin-bottom: 8px;
+  }
+  .feat-brand {
+    font-weight: 700;
+    background: linear-gradient(90deg, #c55fa0, #5a80d0);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .feat-moon-line {
+    font-family: 'Dancing Script', cursive;
+    font-size: 17px; font-weight: 700;
+    background: linear-gradient(90deg, #a06fc8, #6080d8);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    margin-top: 6px;
+  }
+
+  /* ── 加入我们区块 ── */
+  .join-card {
+    max-width: 700px; width: 100%;
+    margin-top: 18px;
+    background: rgba(255,255,255,0.5);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(255,255,255,0.75);
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: 0 4px 24px rgba(144,184,248,0.12);
+    opacity: 0;
+    animation: cardIn 0.7s cubic-bezier(.3,1.1,.4,1) 3.8s forwards;
+  }
+  .join-header {
+    display: flex; align-items: center; gap: 12px;
+    padding: 18px 26px;
+    cursor: pointer; user-select: none;
+    transition: background .2s;
+  }
+  .join-header:hover { background: rgba(255,255,255,0.45); }
+  .join-icon { font-size: 22px; }
+  .join-title {
+    flex: 1; font-size: 15px; font-weight: 700;
+    background: linear-gradient(90deg, #b06faa, #5a80d0);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    letter-spacing: .04em;
+  }
+  .join-arrow {
+    font-size: 18px; color: #90b8f8;
+    transition: transform .35s cubic-bezier(.4,1.3,.6,1);
+  }
+  .join-arrow.open { transform: rotate(180deg); }
+  .join-body {
+    max-height: 0; overflow: hidden;
+    transition: max-height .42s cubic-bezier(.4,0,.2,1);
+  }
+  .join-body.open { max-height: 200px; }
+  .join-inner {
+    padding: 4px 26px 22px;
+    opacity: 0; transform: translateY(-8px);
+    transition: opacity .3s ease .08s, transform .3s ease .08s;
+  }
+  .join-body.open .join-inner { opacity: 1; transform: translateY(0); }
+  .join-desc { font-size: 13px; color: #8070a8; margin-bottom: 14px; line-height: 1.7; }
+  .join-qq {
+    display: flex; align-items: center; gap: 12px;
+    background: linear-gradient(120deg, rgba(249,208,224,0.4), rgba(200,222,255,0.4));
+    border: 1px solid rgba(176,111,170,0.2);
+    border-radius: 12px; padding: 12px 18px;
+  }
+  .qq-label {
+    font-size: 12px; color: #a090c8; letter-spacing: .06em; font-weight: 700;
+  }
+  .qq-num {
+    font-size: 16px; font-weight: 700; letter-spacing: .08em;
+    background: linear-gradient(90deg, #c55fa0, #5a80d0);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    cursor: pointer; display: flex; align-items: center; gap: 6px;
+    transition: opacity .2s;
+  }
+  .qq-num:hover { opacity: .75; }
+  .qq-copy-hint {
+    font-size: 11px; color: #b090d0;
+    -webkit-text-fill-color: #b090d0;
+    font-weight: 400; letter-spacing: .03em;
+  }
+  .join-tip {
+    font-size: 12px; color: #b06faa; margin-top: 8px;
+    min-height: 18px; transition: opacity .3s;
+  }
+
+  /* ── pill 展开面板 ── */
+  .pill {
+    display: flex; align-items: center; gap: 6px;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .pill-arrow {
+    font-size: 14px; display: inline-block;
+    transition: transform .35s cubic-bezier(.4,1.3,.6,1);
+  }
+  .pill-arrow.open { transform: rotate(180deg); }
+
+  .pill-panel {
+    max-height: 0; overflow: hidden;
+    width: 100%;
+    transition: max-height .45s cubic-bezier(.4,0,.2,1);
+    margin-top: 0;
+  }
+  .pill-panel.open { max-height: 500px; margin-top: 14px; }
+  .pill-panel-inner {
+    background: rgba(255,255,255,0.55);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255,255,255,0.8);
+    border-radius: 18px;
+    padding: 20px 24px;
+    opacity: 0; transform: translateY(-10px);
+    transition: opacity .3s ease .1s, transform .3s ease .1s;
+    box-shadow: 0 4px 20px rgba(176,111,170,0.10);
+  }
+  .pill-panel.open .pill-panel-inner { opacity: 1; transform: translateY(0); }
+
+  .pill-panel-line {
+    font-size: 15px; font-weight: 700;
+    background: linear-gradient(90deg, #c55fa0, #5a80d0);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    margin-bottom: 10px;
+  }
+  .congrats { font-size: 16px; }
+  .pill-panel-text {
+    font-size: 13.5px; color: #5a4878; line-height: 1.9; margin-bottom: 10px;
+  }
+  .pill-panel-highlight {
+    font-size: 13.5px; font-weight: 700; color: #7060a8;
+    background: linear-gradient(120deg, rgba(249,208,224,0.35), rgba(200,222,255,0.35));
+    border: 1px solid rgba(176,111,170,0.18);
+    border-radius: 10px; padding: 9px 14px;
+    margin-bottom: 10px; line-height: 1.7;
+  }
+  .pill-qq {
+    font-weight: 700; letter-spacing: .06em;
+    background: linear-gradient(90deg, #c55fa0, #5a80d0);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    cursor: pointer;
+  }
+  .pill-name {
+    font-weight: 700;
+    background: linear-gradient(90deg, #a060c0, #6080d8);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .pill-panel-slogan {
+    font-size: 14px; font-weight: 700; color: #9070b8;
+    letter-spacing: .08em; margin-top: 10px;
+  }
+
+  @media(max-width:560px){
+    .card{ padding: 36px 24px; }
+    .footer-bar { flex-direction: column; align-items: stretch; }
+    .pill { text-align: center; }
+    .feat-body-inner { padding-left: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="deco-line"></div>
+<div class="bg"></div>
+<div class="glow glow-1"></div>
+<div class="glow glow-2"></div>
+<canvas id="stars"></canvas>
+<div id="bubbles"></div>
+<div class="pulse-center">
+  <div class="pulse-ring"></div>
+  <div class="pulse-ring"></div>
+  <div class="pulse-ring"></div>
+</div>
+<div class="corner-badge">北月EL工具箱 · North-Tools</div>
+
+<div class="wrapper">
+
+  <!-- Logo 手写动画 -->
+  <div class="logo-wrap">
+    <svg class="logo-svg" viewBox="0 0 520 80" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%"   stop-color="#c55fa0"/>
+          <stop offset="50%"  stop-color="#a07ad0"/>
+          <stop offset="100%" stop-color="#5a80d0"/>
+        </linearGradient>
+      </defs>
+      <!-- NorthTools text rendered as path strokes for handwriting effect -->
+      <!-- Using text element with path animation trick -->
+      <text
+        x="10" y="62"
+        font-family="'Dancing Script', cursive"
+        font-size="68"
+        font-weight="700"
+        fill="none"
+        stroke="url(#logoGrad)"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        paint-order="stroke"
+        style="
+          stroke-dasharray: 3000;
+          stroke-dashoffset: 3000;
+          animation: drawLogo 2.8s cubic-bezier(.4,0,.2,1) forwards;
+        "
+      >NorthTools</text>
+      <!-- fill layer fades in after stroke completes -->
+      <text
+        x="10" y="62"
+        font-family="'Dancing Script', cursive"
+        font-size="68"
+        font-weight="700"
+        fill="url(#logoGrad)"
+        style="opacity:0; animation: fadeIn 0.6s ease 2.6s forwards;"
+      >NorthTools</text>
+    </svg>
+  </div>
+
+  <!-- 内容卡片 -->
+  <div class="card">
+    <div class="float-badge"><span class="badge-dot"></span> 正式版 · 公益开放</div>
+    <div class="headline">🚀 告别起步难，定义新高度</div>
+    <div class="sub-headline">North-Tools · 北月EL工具箱</div>
+
+    <p class="body-text">
+      如果您正困扰于开发起步或预期落差，<strong>North-Tools（北月EL工具箱）</strong> 将为您提供全方位的支持。
+    </p>
+
+    <div class="features">
+
+      <!-- 极致智能（可展开，含个性定义） -->
+      <div class="feat feat-expand" id="feat-ai">
+        <div class="feat-header" onclick="toggleFeat('feat-ai')">
+          <div class="feat-icon">🧠</div>
+          <div class="feat-header-text">
+            <div class="feat-title">极致智能 & 个性定义</div>
+            <div class="feat-desc">集成顶尖大模型，自由定制专属 AI 人格。</div>
+          </div>
+          <div class="feat-arrow" id="arrow-feat-ai">▾</div>
+        </div>
+        <div class="feat-body" id="body-feat-ai">
+          <div class="feat-body-inner">
+            <div class="feat-section-title">🔥 极致智能</div>
+            <div class="feat-body-desc">集成 ChatGPT 5.2、4o 及 Gemini 3 Flash，支持无限制使用，随时调用顶尖算力。</div>
+            <div class="model-tags">
+              <span class="model-tag">GPT-5.2</span>
+              <span class="model-tag">GPT-4o</span>
+              <span class="model-tag">Gemini 3 Flash</span>
+              <span class="model-tag">+ 更多模型</span>
+            </div>
+            <div class="feat-divider"></div>
+            <div class="feat-section-title">🎨 个性定义</div>
+            <div class="feat-body-desc">自由设定大模型人格，打造专属您的 AI 助手。无论是严谨顾问、温柔伙伴，还是犀利导师，一键切换，随心所欲。</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 公益底座（可展开） -->
+      <div class="feat feat-expand" id="feat-free">
+        <div class="feat-header" onclick="toggleFeat('feat-free')">
+          <div class="feat-icon">☁️</div>
+          <div class="feat-header-text">
+            <div class="feat-title">公益底座</div>
+            <div class="feat-desc">云更新与云验证功能全面开放，永久免费。</div>
+          </div>
+          <div class="feat-arrow" id="arrow-feat-free">▾</div>
+        </div>
+        <div class="feat-body" id="body-feat-free">
+          <div class="feat-body-inner">
+            <p class="feat-body-desc">起步的苦恼，到此为止。</p>
+            <p class="feat-body-desc feat-body-quote">当官方内置代码关闭，当预期的落差成为阻碍，当外链网盘的链接获取与加载将你困在原地。<br>不必再犹豫。</p>
+            <div class="feat-brand-line">
+              <span class="feat-brand">North-Tools (北月EL工具箱)</span><br>
+              永久免费的公益直觉。云更新、云验证，以及无限制的顶尖大模型接入。<br>
+              我们化繁为简，只为那一秒的方便。
+            </div>
+            <div class="feat-moon-line">That Only Moon Can do.</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="tagline">
+      北月EL工具箱始终坚持<span>公益初心</span>，化繁为简，<br>
+      只为让您的工作与生活更加方便。
+    </div>
+
+    <div class="footer-bar">
+      <div class="pill pill-primary" onclick="togglePill('try')">✦ 立即体验 <span class="pill-arrow" id="parrow-try">▾</span></div>
+      <div class="pill pill-ghost" onclick="togglePill('more')">了解更多 <span class="pill-arrow" id="parrow-more">▾</span></div>
+    </div>
+
+    <!-- 立即体验 展开内容 -->
+    <div class="pill-panel" id="panel-try">
+      <div class="pill-panel-inner">
+        <div class="pill-panel-line congrats">🎉 恭喜你的明智之选。</div>
+        <p class="pill-panel-text">North-Tools 不仅是工具的集成，更是开发者精神的延续。<br>想要获取最新动态或寻求技术交流？</p>
+        <div class="pill-panel-highlight">请搜索 <span class="pill-qq" onclick="copyQQ2()">479822033<span class="qq-copy-hint"> 点击复制</span></span> 进入官方交流群。</div>
+        <p class="pill-panel-text">同时，欢迎在 Bilibili 关注我们的开发者：<span class="pill-name">是北月纳</span> &amp; <span class="pill-name">小东不错哦</span>。</p>
+        <div class="pill-panel-slogan">极致公益，由你定义。</div>
+        <div class="feat-moon-line" style="margin-top:6px;">That Only Moon Can do.</div>
+        <div class="join-tip" id="join-tip2"></div>
+      </div>
+    </div>
+
+    <!-- 了解更多 展开内容 -->
+    <div class="pill-panel" id="panel-more">
+      <div class="pill-panel-inner">
+        <div class="pill-panel-line">定义完美，从第一行代码开始。</div>
+        <p class="pill-panel-text feat-body-quote">我们始终相信，工具的本质在于赋能。<br>为个人开发者扫清障碍，为新手铺平道路。</p>
+        <p class="pill-panel-text">这种对"便捷"的极致追求，自诞生之初，便已定格在完美至上的基调里。</p>
+        <div class="pill-panel-highlight">North-Tools，不仅仅是工具箱。</div>
+        <div class="feat-moon-line" style="margin-top:8px;">That Only Moon Can do.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- 加入我们 区块 -->
+  <div class="join-card" id="join-card">
+    <div class="join-header" onclick="toggleJoin()">
+      <span class="join-icon">🌙</span>
+      <span class="join-title">加入我们</span>
+      <span class="join-arrow" id="join-arrow">▾</span>
+    </div>
+    <div class="join-body" id="join-body">
+      <div class="join-inner">
+        <div class="join-desc">加入北月 EL 交流群，与更多用户一起交流探索。</div>
+        <div class="join-qq">
+          <span class="qq-label">QQ 交流群</span>
+          <span class="qq-num" onclick="copyQQ(this)">479822033 <span class="qq-copy-hint">点击复制</span></span>
+        </div>
+        <div class="join-tip" id="join-tip"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function togglePill(id) {
+  const panel = document.getElementById('panel-' + id);
+  const arrow = document.getElementById('parrow-' + id);
+  const isOpen = panel.classList.contains('open');
+  // 关闭另一个
+  ['try','more'].forEach(other => {
+    if (other !== id) {
+      document.getElementById('panel-' + other).classList.remove('open');
+      document.getElementById('parrow-' + other).classList.remove('open');
+    }
+  });
+  panel.classList.toggle('open', !isOpen);
+  arrow.classList.toggle('open', !isOpen);
+}
+function copyQQ2() {
+  navigator.clipboard.writeText('479822033').then(() => {
+    const tip = document.getElementById('join-tip2');
+    tip.textContent = '✓ 群号已复制！快去 QQ 搜索加入吧 🌙';
+    setTimeout(() => tip.textContent = '', 3000);
+  });
+}
+
+// ── 展开 / 收起 ──
+function toggleFeat(id) {
+  const body  = document.getElementById('body-' + id);
+  const arrow = document.getElementById('arrow-' + id);
+  const isOpen = body.classList.contains('open');
+  body.classList.toggle('open', !isOpen);
+  arrow.classList.toggle('open', !isOpen);
+}
+function toggleJoin() {
+  const body  = document.getElementById('join-body');
+  const arrow = document.getElementById('join-arrow');
+  const isOpen = body.classList.contains('open');
+  body.classList.toggle('open', !isOpen);
+  arrow.classList.toggle('open', !isOpen);
+}
+function copyQQ(el) {
+  navigator.clipboard.writeText('479822033').then(() => {
+    const tip = document.getElementById('join-tip');
+    tip.textContent = '✓ 群号已复制，快去 QQ 搜索加入吧 🌙';
+    setTimeout(() => tip.textContent = '', 3000);
+  });
+}
+
+// ── 鼠标光晕跟随 ──
+(function() {
+  const trail = [];
+  const TRAIL_LEN = 10;
+  for (let i = 0; i < TRAIL_LEN; i++) {
+    const d = document.createElement('div');
+    d.style.cssText = `
+      position:fixed; pointer-events:none; z-index:9999; border-radius:50%;
+      width:${6 + i*1.5}px; height:${6 + i*1.5}px;
+      background: radial-gradient(circle, rgba(200,160,240,${0.6 - i*0.05}) 0%, transparent 70%);
+      transition: left .05s, top .05s;
+      transform: translate(-50%,-50%);
+      display: none;
+    `;
+    document.body.appendChild(d);
+    trail.push({ el: d, x: 0, y: 0 });
+  }
+  let mx = -999, my = -999;
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    trail[0].el.style.display = 'block';
+  });
+  function animTrail() {
+    let px = mx, py = my;
+    for (let i = 0; i < TRAIL_LEN; i++) {
+      const t = trail[i];
+      t.x += (px - t.x) * (0.35 - i * 0.025);
+      t.y += (py - t.y) * (0.35 - i * 0.025);
+      t.el.style.left = t.x + 'px';
+      t.el.style.top  = t.y + 'px';
+      t.el.style.opacity = (1 - i / TRAIL_LEN) * 0.55;
+      if (i > 0) t.el.style.display = trail[0].el.style.display;
+      px = t.x; py = t.y;
+    }
+    requestAnimationFrame(animTrail);
+  }
+  animTrail();
+})();
+
+// ── 点击涟漪 ──
+document.addEventListener('click', function(e) {
+  const ripple = document.createElement('div');
+  ripple.style.cssText = `
+    position:fixed; pointer-events:none; z-index:9998;
+    left:${e.clientX}px; top:${e.clientY}px;
+    width:6px; height:6px; border-radius:50%;
+    transform:translate(-50%,-50%) scale(1);
+    border: 2px solid rgba(176,111,170,0.7);
+    animation: clickRipple 0.7s ease-out forwards;
+  `;
+  if (!document.getElementById('ripple-kf')) {
+    const st = document.createElement('style');
+    st.id = 'ripple-kf';
+    st.textContent = `@keyframes clickRipple {
+      to { transform:translate(-50%,-50%) scale(18); opacity:0; }
+    }`;
+    document.head.appendChild(st);
+  }
+  document.body.appendChild(ripple);
+  setTimeout(() => ripple.remove(), 750);
+
+  // 额外小星星爆炸
+  for (let i = 0; i < 6; i++) {
+    const sp = document.createElement('div');
+    const angle = (i / 6) * Math.PI * 2;
+    const dist  = Math.random() * 60 + 30;
+    sp.style.cssText = `
+      position:fixed; pointer-events:none; z-index:9997; font-size:14px;
+      left:${e.clientX}px; top:${e.clientY}px;
+      animation: spFly${i} 0.8s ease-out forwards;
+    `;
+    sp.textContent = ['✨','⭐','💫','🌟'][Math.floor(Math.random()*4)];
+    const kfStyle = document.createElement('style');
+    kfStyle.textContent = `@keyframes spFly${i} {
+      0%   { opacity:1; transform:translate(-50%,-50%) translate(0,0) scale(0.5); }
+      100% { opacity:0; transform:translate(-50%,-50%) translate(${Math.cos(angle)*dist}px,${Math.sin(angle)*dist}px) scale(1.2); }
+    }`;
+    document.head.appendChild(kfStyle);
+    document.body.appendChild(sp);
+    setTimeout(() => { sp.remove(); kfStyle.remove(); }, 850);
+  }
+});
+
+// ── 泡泡 ──
+const bubbleContainer = document.getElementById('bubbles');
+const BUBBLE_COLORS = [
+  'rgba(249,208,224,0.55)', 'rgba(200,222,255,0.55)',
+  'rgba(240,168,200,0.4)',  'rgba(144,184,248,0.4)',
+  'rgba(255,230,245,0.5)',  'rgba(210,230,255,0.5)'
+];
+function spawnBubble() {
+  const b = document.createElement('div');
+  b.className = 'bubble';
+  const sz = Math.random() * 50 + 18;
+  b.style.cssText = `
+    width:${sz}px; height:${sz}px;
+    left:${Math.random()*100}vw;
+    bottom:-${sz}px;
+    background:${BUBBLE_COLORS[Math.floor(Math.random()*BUBBLE_COLORS.length)]};
+    border: 1px solid rgba(255,255,255,0.6);
+    animation-duration:${Math.random()*10+8}s;
+    animation-delay:${Math.random()*4}s;
+  `;
+  bubbleContainer.appendChild(b);
+  setTimeout(() => b.remove(), 18000);
+}
+setInterval(spawnBubble, 900);
+for(let i=0;i<6;i++) setTimeout(spawnBubble, i*400);
+
+// ── 星星/✨ 动画（漂浮✨粒子层） ──
+// 粒子类型: ✨普通星、💫旋转流星、🌟金色大星、⭐经典星
+// 每帧对每颗粒子做: 相位振荡(呼吸感) + 缓慢上升漂移 + 自转
+const canvas = document.getElementById('stars');
+const ctx = canvas.getContext('2d');
+
+function resize() {
+  canvas.width  = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+const STARS = Array.from({length: 38}, () => ({
+  x: Math.random() * window.innerWidth,
+  y: Math.random() * window.innerHeight,
+  size: Math.random() * 14 + 8,
+  alpha: Math.random(),
+  speed: Math.random() * 0.012 + 0.006,
+  phase: Math.random() * Math.PI * 2,
+  rotate: Math.random() * Math.PI * 2,
+  rotSpeed: (Math.random() - .5) * 0.02,
+  drift: (Math.random() - .5) * 0.3,
+  emoji: ['✨','✨','✨','⭐','💫','🌟'][Math.floor(Math.random()*6)]
+}));
+
+function drawStar(s) {
+  ctx.save();
+  ctx.globalAlpha = 0.3 + 0.7 * (Math.sin(s.phase) * .5 + .5);
+  ctx.font = `${s.size}px serif`;
+  ctx.translate(s.x, s.y);
+  ctx.rotate(s.rotate);
+  ctx.fillText(s.emoji, -s.size/2, s.size/2);
+  ctx.restore();
+}
+
+function tick() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  STARS.forEach(s => {
+    s.phase   += s.speed;
+    s.rotate  += s.rotSpeed;
+    s.x       += s.drift;
+    s.y       -= 0.12;
+    if (s.y < -20) { s.y = canvas.height + 20; s.x = Math.random() * canvas.width; }
+    if (s.x < -20) s.x = canvas.width + 20;
+    if (s.x > canvas.width + 20) s.x = -20;
+    drawStar(s);
+  });
+  requestAnimationFrame(tick);
+}
+tick();
+</script>
+</body>
+</html>
